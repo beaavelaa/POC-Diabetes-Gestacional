@@ -1,0 +1,492 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#F0EDE8;color:#1a1a1a;}
+.app{display:flex;flex-direction:column;min-height:100vh;}
+.top-nav{background:#fff;border-bottom:1px solid #e0ddd8;padding:12px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;}
+.top-nav h1{font-size:15px;font-weight:600;color:#1a1a1a;letter-spacing:-0.3px;}
+.nav-tabs{display:flex;gap:4px;margin-left:auto;}
+.nav-tab{padding:6px 14px;border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:#888;transition:all .2s;}
+.nav-tab.active{background:#1a1a1a;color:#fff;}
+.content{flex:1;padding:24px;display:flex;gap:24px;justify-content:center;flex-wrap:wrap;}
+
+/* WEB PANEL */
+.web-frame{background:#fff;border-radius:12px;border:1px solid #ddd;overflow:hidden;width:100%;max-width:860px;}
+.web-topbar{background:#1a1a1a;padding:10px 16px;display:flex;align-items:center;gap:8px;}
+.dot{width:10px;height:10px;border-radius:50%;}
+.url-bar{background:#333;border-radius:4px;padding:4px 10px;font-size:11px;color:#aaa;font-family:'DM Mono',monospace;flex:1;margin:0 12px;}
+.web-layout{display:flex;height:560px;}
+.sidebar{width:200px;background:#FAFAF9;border-right:1px solid #eee;padding:16px 0;flex-shrink:0;}
+.sidebar-logo{padding:0 16px 16px;font-weight:600;font-size:14px;color:#1a1a1a;border-bottom:1px solid #eee;margin-bottom:8px;}
+.sidebar-logo span{color:#16A57A;font-size:18px;margin-right:6px;}
+.s-item{padding:8px 16px;font-size:13px;color:#666;cursor:pointer;display:flex;align-items:center;gap:8px;border-radius:0;}
+.s-item.active{background:#F0EDE8;color:#1a1a1a;font-weight:500;border-left:3px solid #16A57A;}
+.s-icon{width:16px;height:16px;opacity:.7;}
+.web-main{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.web-screen{flex:1;overflow-y:auto;padding:20px;display:none;}
+.web-screen.visible{display:block;}
+.page-title{font-size:18px;font-weight:600;color:#1a1a1a;margin-bottom:4px;}
+.page-sub{font-size:13px;color:#888;margin-bottom:20px;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.stat-card{background:#F8F7F5;border-radius:8px;padding:14px;border:1px solid #eee;}
+.stat-num{font-size:24px;font-weight:600;color:#1a1a1a;}
+.stat-label{font-size:11px;color:#999;margin-top:2px;text-transform:uppercase;letter-spacing:.5px;}
+.stat-card.green .stat-num{color:#16A57A;}
+.stat-card.amber .stat-num{color:#D97706;}
+.table-wrap{border:1px solid #eee;border-radius:8px;overflow:hidden;}
+.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+.data-table th{background:#F8F7F5;padding:10px 14px;text-align:left;font-weight:500;color:#666;font-size:12px;border-bottom:1px solid #eee;}
+.data-table td{padding:10px 14px;border-bottom:1px solid #F5F5F3;color:#333;}
+.data-table tr:last-child td{border-bottom:none;}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500;}
+.badge.green{background:#D1FAE5;color:#065F46;}
+.badge.amber{background:#FEF3C7;color:#92400E;}
+.badge.gray{background:#F3F4F6;color:#6B7280;}
+.badge.blue{background:#DBEAFE;color:#1E40AF;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;}
+.btn-primary{background:#1a1a1a;color:#fff;}
+.btn-primary:hover{background:#333;}
+.btn-outline{background:transparent;color:#1a1a1a;border:1px solid #ddd;}
+.btn-outline:hover{background:#f5f5f3;}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.btn-green{background:#16A57A;color:#fff;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:12px;font-weight:500;color:#555;margin-bottom:4px;display:block;}
+.form-input{width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif;color:#1a1a1a;background:#fff;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.progress-bar{background:#eee;border-radius:4px;height:6px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:4px;background:#16A57A;}
+.phase-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px;}
+.phase-card{border-radius:8px;padding:10px;border:1px solid #eee;text-align:center;}
+.phase-card .phase-name{font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.5px;}
+.phase-card .phase-pct{font-size:20px;font-weight:600;margin:4px 0;}
+.phase-card.done{border-color:#A7F3D0;background:#ECFDF5;}.phase-card.done .phase-pct{color:#16A57A;}
+.phase-card.mid{border-color:#FDE68A;background:#FFFBEB;}.phase-card.mid .phase-pct{color:#D97706;}
+.phase-card.pending{border-color:#eee;background:#fafaf9;}.phase-card.pending .phase-pct{color:#ccc;}
+.notif-compose{background:#F8F7F5;border:1px solid #eee;border-radius:8px;padding:16px;}
+.q-item{border:1px solid #eee;border-radius:8px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.q-type{background:#E0F2FE;color:#0369A1;font-size:11px;padding:2px 7px;border-radius:4px;font-weight:500;}
+
+/* MOBILE */
+.mobile-wrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;justify-content:center;}
+.phone-frame{width:280px;flex-shrink:0;}
+.phone-shell{background:#1a1a1a;border-radius:36px;padding:10px;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.phone-inner{background:#fff;border-radius:28px;overflow:hidden;height:560px;display:flex;flex-direction:column;position:relative;}
+.phone-status{background:#fff;padding:8px 16px 4px;display:flex;justify-content:space-between;align-items:center;}
+.phone-time{font-size:12px;font-weight:600;}
+.phone-icons{display:flex;gap:4px;align-items:center;}
+.phone-screen{flex:1;overflow-y:auto;display:none;flex-direction:column;}
+.phone-screen.visible{display:flex;}
+.phone-header{padding:12px 16px 8px;background:#fff;border-bottom:1px solid #F5F4F2;}
+.phone-header h2{font-size:16px;font-weight:600;}
+.phone-header p{font-size:12px;color:#999;margin-top:1px;}
+.phone-body{flex:1;overflow-y:auto;padding:12px 14px;}
+.phone-bottom{padding:8px 14px;background:#fff;border-top:1px solid #F5F4F2;display:flex;justify-content:space-around;}
+.bottom-btn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:#999;cursor:pointer;padding:4px 8px;}
+.bottom-btn.active{color:#16A57A;}
+.bottom-btn svg{width:20px;height:20px;}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.menu-item{background:#F8F7F5;border-radius:12px;padding:14px;border:1px solid #eee;cursor:pointer;text-align:left;}
+.menu-item-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;font-size:16px;}
+.menu-item-name{font-size:12px;font-weight:600;color:#1a1a1a;}
+.menu-item-desc{font-size:10px;color:#999;margin-top:2px;}
+.menu-item.notif .menu-item-icon{background:#FEF3C7;}
+.menu-item.glucosa .menu-item-icon{background:#FCE7F3;}
+.menu-item.dieta .menu-item-icon{background:#D1FAE5;}
+.menu-item.actividad .menu-item-icon{background:#DBEAFE;}
+.menu-item.entrena .menu-item-icon{background:#EDE9FE;}
+.menu-item.cuestion .menu-item-icon{background:#FEF9C3;}
+.menu-item.informes .menu-item-icon{background:#F3F4F6;}
+.card-item{background:#fff;border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:8px;}
+.card-item-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.card-item-title{font-size:13px;font-weight:500;color:#1a1a1a;}
+.card-item-sub{font-size:11px;color:#999;margin-top:2px;}
+.card-item-val{font-size:18px;font-weight:600;color:#1a1a1a;}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:500;}
+.pill.green{background:#D1FAE5;color:#065F46;}
+.pill.amber{background:#FEF3C7;color:#92400E;}
+.pill.gray{background:#F3F4F6;color:#6B7280;}
+.m-form-group{margin-bottom:12px;}
+.m-label{font-size:11px;font-weight:500;color:#555;margin-bottom:4px;display:block;}
+.m-input{width:100%;padding:8px 10px;border:1px solid #E5E5E3;border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:#1a1a1a;}
+.m-select{width:100%;padding:8px 10px;border:1px solid #E5E5E3;border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;color:#1a1a1a;background:#fff;}
+.m-btn{display:block;width:100%;padding:11px;background:#16A57A;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;text-align:center;margin-top:8px;}
+.phase-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F5F4F2;}
+.phase-row:last-child{border-bottom:none;}
+.phase-row-name{font-size:13px;font-weight:500;}
+.phase-row-status{font-size:11px;}
+.act-bar-row{margin-bottom:10px;}
+.act-bar-label{display:flex;justify-content:space-between;font-size:11px;color:#666;margin-bottom:3px;}
+.act-bar{background:#eee;border-radius:4px;height:8px;overflow:hidden;}
+.act-fill{height:100%;border-radius:4px;}
+.login-screen{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px 24px;background:#fff;height:100%;}
+.login-logo{font-size:28px;margin-bottom:4px;}
+.login-title{font-size:20px;font-weight:600;margin-bottom:4px;}
+.login-sub{font-size:12px;color:#999;margin-bottom:24px;}
+.web-login{display:flex;justify-content:center;align-items:center;height:100%;background:#F0EDE8;}
+.web-login-card{background:#fff;border-radius:12px;padding:32px;width:360px;box-shadow:0 4px 24px rgba(0,0,0,.08);}
+.web-login-logo{font-size:22px;font-weight:700;color:#1a1a1a;margin-bottom:4px;}
+.web-login-logo span{color:#16A57A;}
+.web-login-sub{font-size:13px;color:#888;margin-bottom:24px;}
+.export-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #F5F4F2;}
+.export-row:last-child{border-bottom:none;}
+.export-icon{width:36px;height:36px;background:#F0EDE8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.export-info{flex:1;margin-left:10px;}
+.export-name{font-size:13px;font-weight:500;}
+.export-desc{font-size:11px;color:#999;}
+</style>
+
+<div class="app">
+<div class="top-nav">
+  <div style="width:8px;height:8px;background:#16A57A;border-radius:50%;"></div>
+  <h1>Prototipo – Plataforma Diabetes Gestacional</h1>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('web')">Panel Web (Investigador)</button>
+    <button class="nav-tab" onclick="switchView('mobile')">App Móvil (Paciente)</button>
+  </div>
+</div>
+
+<div class="content" id="view-web">
+  <div class="web-frame">
+    <div class="web-topbar">
+      <div class="dot" style="background:#FF5F57;"></div>
+      <div class="dot" style="background:#FFBD2E;"></div>
+      <div class="dot" style="background:#28C840;"></div>
+      <div class="url-bar">https://diabgest.es/investigador</div>
+    </div>
+    <div id="web-login-wrap" style="display:none;">
+      <div class="web-login" style="height:560px;">
+        <div class="web-login-card">
+          <div class="web-login-logo">diab<span>gest</span></div>
+          <div class="web-login-sub">Plataforma de investigación · Acceso investigadores</div>
+          <div class="form-group"><label class="form-label">Email institucional</label><input class="form-input" value="investigador@us.es" readonly></div>
+          <div class="form-group"><label class="form-label">Contraseña</label><input class="form-input" type="password" value="••••••••" readonly></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px;" onclick="showWebApp()">Acceder al panel</button>
+          <p style="font-size:12px;color:#999;text-align:center;margin-top:12px;cursor:pointer;">¿Olvidaste tu contraseña?</p>
+        </div>
+      </div>
+    </div>
+    <div class="web-layout" id="web-app-wrap">
+      <div class="sidebar">
+        <div class="sidebar-logo"><span>✦</span>diabgest</div>
+        <div class="s-item active" onclick="showWebScreen('dashboard')">
+          <svg class="s-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1" fill="currentColor" opacity=".4"/><rect x="1" y="9" width="6" height="6" rx="1" fill="currentColor" opacity=".4"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor" opacity=".4"/></svg>Dashboard
+        </div>
+        <div class="s-item" onclick="showWebScreen('participantes')">
+          <svg class="s-icon" viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="5" r="3"/><path d="M0 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="13" cy="5" r="2" opacity=".4"/><path d="M13 9c1.7 0 3 1.3 3 3" opacity=".4"/></svg>Participantes
+        </div>
+        <div class="s-item" onclick="showWebScreen('cuestionarios')">
+          <svg class="s-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="1" width="12" height="14" rx="1" opacity=".3"/><rect x="4" y="4" width="8" height="1.5" rx=".5"/><rect x="4" y="7" width="8" height="1.5" rx=".5"/><rect x="4" y="10" width="5" height="1.5" rx=".5"/></svg>Cuestionarios
+        </div>
+        <div class="s-item" onclick="showWebScreen('comunicacion')">
+          <svg class="s-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14v10H9l-4 3v-3H1z" opacity=".8"/></svg>Comunicación
+        </div>
+        <div class="s-item" onclick="showWebScreen('exportacion')">
+          <svg class="s-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1v9M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M2 12v2h12v-2" opacity=".5"/></svg>Exportación
+        </div>
+        <div style="flex:1;"></div>
+        <div class="s-item" style="margin-top:auto;cursor:pointer;" onclick="showWebScreen('login-only')">
+          <svg class="s-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M6 2H2v12h4M11 11l3-3-3-3M14 8H6" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>Cerrar sesión
+        </div>
+      </div>
+      <div class="web-main">
+        <!-- DASHBOARD -->
+        <div class="web-screen visible" id="ws-dashboard">
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Estudio en curso · Cohorte 2025-2026</div>
+          <div class="stats-row">
+            <div class="stat-card"><div class="stat-num">28</div><div class="stat-label">Participantes</div></div>
+            <div class="stat-card green"><div class="stat-num">74%</div><div class="stat-label">Cuestionarios completados</div></div>
+            <div class="stat-card amber"><div class="stat-num">5</div><div class="stat-label">Pendientes esta semana</div></div>
+            <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Fases activas</div></div>
+          </div>
+          <div class="phase-grid">
+            <div class="phase-card done"><div class="phase-name">Previa</div><div class="phase-pct">100%</div><div class="badge green" style="font-size:10px;">Completada</div></div>
+            <div class="phase-card done"><div class="phase-name">Inicial</div><div class="phase-pct">89%</div><div class="badge green" style="font-size:10px;">Completada</div></div>
+            <div class="phase-card mid"><div class="phase-name">Media</div><div class="phase-pct">61%</div><div class="badge amber" style="font-size:10px;">En progreso</div></div>
+            <div class="phase-card pending"><div class="phase-name">Final</div><div class="phase-pct">0%</div><div class="badge gray" style="font-size:10px;">Pendiente</div></div>
+            <div class="phase-card pending"><div class="phase-name">Post</div><div class="phase-pct">0%</div><div class="badge gray" style="font-size:10px;">Pendiente</div></div>
+          </div>
+          <div class="section-header"><span style="font-size:14px;font-weight:600;">Actividad reciente</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Paciente</th><th>Acción</th><th>Fase</th><th>Fecha</th></tr></thead>
+              <tbody>
+                <tr><td>Ana García López</td><td>Cuestionario completado</td><td><span class="badge blue">Media</span></td><td style="color:#999;">Hace 2h</td></tr>
+                <tr><td>María Rodríguez</td><td>Registro de glucosa</td><td>—</td><td style="color:#999;">Hace 3h</td></tr>
+                <tr><td>Carmen Fernández</td><td>Sesión de entrenamiento</td><td>—</td><td style="color:#999;">Hace 5h</td></tr>
+                <tr><td>Laura Martínez</td><td>Cuestionario completado</td><td><span class="badge blue">Media</span></td><td style="color:#999;">Ayer</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- PARTICIPANTES -->
+        <div class="web-screen" id="ws-participantes">
+          <div class="section-header"><div><div class="page-title">Participantes</div><div class="page-sub">28 pacientes registradas en el estudio</div></div><button class="btn btn-primary btn-sm">+ Nueva participante</button></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Nombre</th><th>Estado</th><th>Fase actual</th><th>Progreso</th><th>Última actividad</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><strong>Ana García López</strong><br><span style="font-size:11px;color:#999;">ana.garcia@email.com</span></td><td><span class="badge green">Activa</span></td><td>Media</td><td><div class="progress-bar" style="width:100px;"><div class="progress-fill" style="width:61%;"></div></div></td><td style="color:#999;font-size:12px;">Hace 2h</td><td><button class="btn btn-outline btn-sm">Ver perfil</button></td></tr>
+                <tr><td><strong>María Rodríguez</strong><br><span style="font-size:11px;color:#999;">m.rodriguez@email.com</span></td><td><span class="badge green">Activa</span></td><td>Media</td><td><div class="progress-bar" style="width:100px;"><div class="progress-fill" style="width:78%;"></div></div></td><td style="color:#999;font-size:12px;">Hace 3h</td><td><button class="btn btn-outline btn-sm">Ver perfil</button></td></tr>
+                <tr><td><strong>Carmen Fernández</strong><br><span style="font-size:11px;color:#999;">c.fernandez@email.com</span></td><td><span class="badge green">Activa</span></td><td>Inicial</td><td><div class="progress-bar" style="width:100px;"><div class="progress-fill" style="width:45%;"></div></div></td><td style="color:#999;font-size:12px;">Hace 5h</td><td><button class="btn btn-outline btn-sm">Ver perfil</button></td></tr>
+                <tr><td><strong>Laura Martínez</strong><br><span style="font-size:11px;color:#999;">l.martinez@email.com</span></td><td><span class="badge amber">Inactiva</span></td><td>Previa</td><td><div class="progress-bar" style="width:100px;"><div class="progress-fill" style="width:20%;background:#D97706;"></div></div></td><td style="color:#999;font-size:12px;">Hace 3 días</td><td><button class="btn btn-outline btn-sm">Ver perfil</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- CUESTIONARIOS -->
+        <div class="web-screen" id="ws-cuestionarios">
+          <div class="section-header"><div><div class="page-title">Cuestionarios</div><div class="page-sub">Gestión de cuestionarios por fase</div></div><button class="btn btn-primary btn-sm">+ Nuevo cuestionario</button></div>
+          <div style="display:flex;gap:8px;margin-bottom:16px;">
+            <button class="btn btn-outline btn-sm active" style="background:#1a1a1a;color:#fff;">Todos</button>
+            <button class="btn btn-outline btn-sm">Previa</button><button class="btn btn-outline btn-sm">Inicial</button><button class="btn btn-outline btn-sm">Media</button><button class="btn btn-outline btn-sm">Final</button><button class="btn btn-outline btn-sm">Post</button>
+          </div>
+          <div>
+            <div class="q-item"><div style="flex:1;"><div style="font-size:13px;font-weight:500;">Características sociodemográficas</div><div style="font-size:11px;color:#999;margin-top:2px;">~25 preguntas · Fase Previa</div></div><span class="q-type">Previa</span><button class="btn btn-outline btn-sm" style="margin-left:8px;">Editar</button><button class="btn btn-outline btn-sm" style="margin-left:4px;color:#DC2626;">Descargar</button></div>
+            <div class="q-item"><div style="flex:1;"><div style="font-size:13px;font-weight:500;">Actividad física</div><div style="font-size:11px;color:#999;margin-top:2px;">~35 preguntas · Fase Inicial</div></div><span class="q-type" style="background:#D1FAE5;color:#065F46;">Inicial</span><button class="btn btn-outline btn-sm" style="margin-left:8px;">Editar</button><button class="btn btn-outline btn-sm" style="margin-left:4px;color:#DC2626;">Descargar</button></div>
+            <div class="q-item"><div style="flex:1;"><div style="font-size:13px;font-weight:500;">Sintomatología</div><div style="font-size:11px;color:#999;margin-top:2px;">~46 preguntas · Fase Media</div></div><span class="q-type" style="background:#FEF9C3;color:#92400E;">Media</span><button class="btn btn-outline btn-sm" style="margin-left:8px;">Editar</button><button class="btn btn-outline btn-sm" style="margin-left:4px;color:#DC2626;">Descargar</button></div>
+            <div class="q-item"><div style="flex:1;"><div style="font-size:13px;font-weight:500;">Calidad de vida</div><div style="font-size:11px;color:#999;margin-top:2px;">~12 preguntas · Fase Final</div></div><span class="q-type" style="background:#EDE9FE;color:#5B21B6;">Final</span><button class="btn btn-outline btn-sm" style="margin-left:8px;">Editar</button><button class="btn btn-outline btn-sm" style="margin-left:4px;color:#DC2626;">Descargar</button></div>
+            <div class="q-item"><div style="flex:1;"><div style="font-size:13px;font-weight:500;">Resultados del embarazo</div><div style="font-size:11px;color:#999;margin-top:2px;">~10 preguntas · Fase Post</div></div><span class="q-type" style="background:#FCE7F3;color:#9D174D;">Post</span><button class="btn btn-outline btn-sm" style="margin-left:8px;">Editar</button><button class="btn btn-outline btn-sm" style="margin-left:4px;color:#DC2626;">Descargar</button></div>
+          </div>
+        </div>
+        <!-- COMUNICACIÓN -->
+        <div class="web-screen" id="ws-comunicacion">
+          <div class="page-title">Comunicación</div>
+          <div class="page-sub">Enviar mensajes y notificaciones a las participantes</div>
+          <div class="notif-compose" style="margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:600;margin-bottom:12px;">Nuevo mensaje</div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Destinataria</label><select class="form-input"><option>Todas las participantes</option><option>Ana García López</option><option>María Rodríguez</option></select></div>
+              <div class="form-group"><label class="form-label">Asunto</label><input class="form-input" value="Recordatorio cuestionario Media"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Mensaje</label><textarea class="form-input" rows="3" style="resize:none;">Estimada participante, le recordamos que tiene pendiente completar el cuestionario de la fase Media.</textarea></div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn btn-outline btn-sm">📎 Adjuntar PDF</button>
+              <button class="btn btn-primary btn-sm" style="margin-left:auto;">Enviar notificación</button>
+            </div>
+          </div>
+          <div class="section-header"><span style="font-size:13px;font-weight:600;">Mensajes enviados</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Destinataria</th><th>Asunto</th><th>Enviado</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>Ana García López</td><td>Informe de progreso semana 12</td><td style="color:#999;font-size:12px;">02/05/2026</td><td><span class="badge green">Leído</span></td></tr>
+                <tr><td>Todas las participantes</td><td>Instrucciones cuestionario Media</td><td style="color:#999;font-size:12px;">28/04/2026</td><td><span class="badge amber">Parcial</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- EXPORTACIÓN -->
+        <div class="web-screen" id="ws-exportacion">
+          <div class="page-title">Exportación de datos</div>
+          <div class="page-sub">Descarga los datos del estudio en formato Excel o CSV</div>
+          <div style="background:#F8F7F5;border:1px solid #eee;border-radius:8px;padding:16px;margin-bottom:16px;">
+            <div style="font-size:13px;font-weight:500;margin-bottom:10px;">Filtros de exportación</div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Rango de fechas</label><input class="form-input" value="01/01/2025 – 31/05/2026"></div>
+              <div class="form-group"><label class="form-label">Participante</label><select class="form-input"><option>Todas</option></select></div>
+            </div>
+          </div>
+          <div class="export-row"><div class="export-icon">📋</div><div class="export-info"><div class="export-name">Respuestas a cuestionarios</div><div class="export-desc">Todas las respuestas de todas las fases</div></div><button class="btn btn-green btn-sm">Exportar Excel</button></div>
+          <div class="export-row"><div class="export-icon">🩸</div><div class="export-info"><div class="export-name">Registros de glucosa</div><div class="export-desc">Mediciones de glucosa por paciente</div></div><button class="btn btn-green btn-sm">Exportar Excel</button></div>
+          <div class="export-row"><div class="export-icon">🥗</div><div class="export-info"><div class="export-name">Registros dietéticos</div><div class="export-desc">Ingesta alimentaria diaria</div></div><button class="btn btn-green btn-sm">Exportar Excel</button></div>
+          <div class="export-row"><div class="export-icon">🏃</div><div class="export-info"><div class="export-name">Actividad física (Fitbit)</div><div class="export-desc">Minutos de actividad y frecuencia cardíaca</div></div><button class="btn btn-green btn-sm">Exportar Excel</button></div>
+          <div class="export-row"><div class="export-icon">🏋️</div><div class="export-info"><div class="export-name">Sesiones de entrenamiento</div><div class="export-desc">Ejercicios funcionales registrados</div></div><button class="btn btn-green btn-sm">Exportar CSV</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE VIEW -->
+<div class="content" id="view-mobile" style="display:none;">
+  <div class="mobile-wrap">
+    <!-- Pantalla 1: Login -->
+    <div class="phone-frame">
+      <div style="font-size:11px;text-align:center;color:#888;margin-bottom:8px;font-weight:500;">1 · Login</div>
+      <div class="phone-shell">
+        <div class="phone-inner">
+          <div class="phone-status"><div class="phone-time">9:41</div><div class="phone-icons"><svg width="14" height="10" viewBox="0 0 14 10" fill="none"><rect x="0" y="3" width="2" height="7" rx="1" fill="#1a1a1a"/><rect x="3" y="2" width="2" height="8" rx="1" fill="#1a1a1a"/><rect x="6" y="1" width="2" height="9" rx="1" fill="#1a1a1a"/><rect x="9" y="0" width="2" height="10" rx="1" fill="#1a1a1a"/></svg><svg width="12" height="10" viewBox="0 0 12 10" fill="none" style="margin-left:4px;"><path d="M6 2C4 2 2.2 2.8 1 4L0 3C1.5 1.1 3.6 0 6 0s4.5 1.1 6 3l-1 1c-1.2-1.2-3-2-5-2z" fill="#1a1a1a"/><path d="M6 5c-.8 0-1.5.3-2 .8L3 4.8C3.8 4 4.8 3.5 6 3.5s2.2.5 3 1.3L8 5.8C7.5 5.3 6.8 5 6 5z" fill="#1a1a1a"/><circle cx="6" cy="8" r="1.5" fill="#1a1a1a"/></svg></div></div>
+          <div class="login-screen">
+            <div class="login-logo">🌿</div>
+            <div class="login-title">diabgest</div>
+            <div class="login-sub">Estudio diabetes gestacional</div>
+            <div style="width:100%;">
+              <div class="m-form-group"><label class="m-label">Usuario</label><input class="m-input" value="paciente_01" readonly></div>
+              <div class="m-form-group"><label class="m-label">Contraseña</label><input class="m-input" type="password" value="••••••" readonly></div>
+              <button class="m-btn">Entrar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla 2: Inicio -->
+    <div class="phone-frame">
+      <div style="font-size:11px;text-align:center;color:#888;margin-bottom:8px;font-weight:500;">2 · Inicio</div>
+      <div class="phone-shell">
+        <div class="phone-inner">
+          <div class="phone-status"><div class="phone-time">9:41</div></div>
+          <div style="padding:14px 14px 8px;"><div style="font-size:13px;color:#999;">Hola, <strong style="color:#1a1a1a;">Ana</strong> 👋</div><div style="font-size:18px;font-weight:600;margin-top:2px;">¿Qué registras hoy?</div></div>
+          <div style="padding:0 14px;flex:1;overflow-y:auto;">
+            <div class="menu-grid">
+              <div class="menu-item notif"><div class="menu-item-icon">🔔</div><div class="menu-item-name">Notificaciones</div><div class="menu-item-desc">2 nuevas</div></div>
+              <div class="menu-item glucosa"><div class="menu-item-icon">🩸</div><div class="menu-item-name">Glucemia</div><div class="menu-item-desc">Control diario</div></div>
+              <div class="menu-item dieta"><div class="menu-item-icon">🥗</div><div class="menu-item-name">Dieta</div><div class="menu-item-desc">Registro alimentario</div></div>
+              <div class="menu-item actividad"><div class="menu-item-icon">🏃</div><div class="menu-item-name">Actividad</div><div class="menu-item-desc">Datos Fitbit</div></div>
+              <div class="menu-item entrena"><div class="menu-item-icon">🏋️</div><div class="menu-item-name">Entrenamiento</div><div class="menu-item-desc">Ejercicio funcional</div></div>
+              <div class="menu-item cuestion"><div class="menu-item-icon">📝</div><div class="menu-item-name">Cuestionarios</div><div class="menu-item-desc">1 pendiente</div></div>
+              <div class="menu-item informes" style="grid-column:span 2;"><div class="menu-item-icon">📄</div><div class="menu-item-name">Informes</div><div class="menu-item-desc">Compartidos por el equipo investigador</div></div>
+            </div>
+          </div>
+          <div class="phone-bottom">
+            <div class="bottom-btn active"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2L2 8v10h5v-5h6v5h5V8z"/></svg>Inicio</div>
+            <div class="bottom-btn"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="7" r="4"/><path d="M2 18c0-4 3.6-7 8-7s8 3 8 7"/></svg>Perfil</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla 3: Glucemia -->
+    <div class="phone-frame">
+      <div style="font-size:11px;text-align:center;color:#888;margin-bottom:8px;font-weight:500;">3 · Control glucémico</div>
+      <div class="phone-shell">
+        <div class="phone-inner">
+          <div class="phone-status"><div class="phone-time">9:41</div></div>
+          <div class="phone-header"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">🩸</span><div><h2>Control glucémico</h2><p>Registro de glucosa</p></div></div></div>
+          <div class="phone-body">
+            <div style="font-size:12px;font-weight:600;color:#555;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Nuevo registro</div>
+            <div class="m-form-group"><label class="m-label">Fecha</label><input class="m-input" value="05/05/2026" readonly></div>
+            <div class="m-form-group"><label class="m-label">Momento</label><select class="m-select"><option>Ayuno</option><option>Postprandial desayuno</option><option>Postprandial almuerzo</option><option>Postprandial cena</option></select></div>
+            <div class="m-form-group"><label class="m-label">Valor (mg/dL)</label><input class="m-input" value="95" readonly></div>
+            <button class="m-btn">Guardar registro</button>
+            <div style="font-size:12px;font-weight:600;color:#555;margin:14px 0 8px;text-transform:uppercase;letter-spacing:.5px;">Últimas mediciones</div>
+            <div class="card-item"><div class="card-item-top"><div><div class="card-item-title">Ayuno</div><div class="card-item-sub">05/05/2026</div></div><div><div class="card-item-val">95 <span style="font-size:11px;color:#999;">mg/dL</span></div></div></div></div>
+            <div class="card-item"><div class="card-item-top"><div><div class="card-item-title">Postprandial desayuno</div><div class="card-item-sub">04/05/2026</div></div><div><div class="card-item-val">118 <span style="font-size:11px;color:#999;">mg/dL</span></div></div></div></div>
+            <div class="card-item"><div class="card-item-top"><div><div class="card-item-title">Ayuno</div><div class="card-item-sub">04/05/2026</div></div><div><div class="card-item-val">88 <span style="font-size:11px;color:#999;">mg/dL</span></div></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla 4: Actividad Fitbit -->
+    <div class="phone-frame">
+      <div style="font-size:11px;text-align:center;color:#888;margin-bottom:8px;font-weight:500;">4 · Actividad física (Fitbit)</div>
+      <div class="phone-shell">
+        <div class="phone-inner">
+          <div class="phone-status"><div class="phone-time">9:41</div></div>
+          <div class="phone-header"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">🏃</span><div><h2>Actividad física</h2><p>Sincronizado con Fitbit</p></div></div></div>
+          <div class="phone-body">
+            <div style="background:#F0FDF4;border:1px solid #A7F3D0;border-radius:10px;padding:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+              <div><div style="font-size:11px;color:#065F46;font-weight:500;">FC media hoy</div><div style="font-size:28px;font-weight:700;color:#065F46;">78 <span style="font-size:13px;font-weight:400;">bpm</span></div></div>
+              <div style="text-align:right;"><div style="font-size:11px;color:#065F46;font-weight:500;">Pasos hoy</div><div style="font-size:28px;font-weight:700;color:#065F46;">6.240</div></div>
+            </div>
+            <div style="font-size:12px;font-weight:600;color:#555;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;">Hoy – 05/05/2026</div>
+            <div class="act-bar-row"><div class="act-bar-label"><span>Actividad ligera</span><span style="font-weight:500;">48 min</span></div><div class="act-bar"><div class="act-fill" style="width:65%;background:#93C5FD;"></div></div></div>
+            <div class="act-bar-row"><div class="act-bar-label"><span>Actividad moderada</span><span style="font-weight:500;">22 min</span></div><div class="act-bar"><div class="act-fill" style="width:40%;background:#34D399;"></div></div></div>
+            <div class="act-bar-row"><div class="act-bar-label"><span>Actividad intensa</span><span style="font-weight:500;">8 min</span></div><div class="act-bar"><div class="act-fill" style="width:15%;background:#F87171;"></div></div></div>
+            <div style="font-size:12px;font-weight:600;color:#555;margin:14px 0 10px;text-transform:uppercase;letter-spacing:.5px;">Esta semana</div>
+            <div style="display:flex;gap:4px;align-items:flex-end;height:60px;">
+              <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:3px;"><div style="background:#93C5FD;border-radius:3px;width:100%;height:45px;"></div><span style="font-size:9px;color:#999;">L</span></div>
+              <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:3px;"><div style="background:#93C5FD;border-radius:3px;width:100%;height:38px;"></div><span style="font-size:9px;color:#999;">M</span></div>
+              <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:3px;"><div style="background:#93C5FD;border-radius:3px;width:100%;height:52px;"></div><span style="font-size:9px;color:#999;">X</span></div>
+              <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:3px;"><div style="background:#93C5FD;border-radius:3px;width:100%;height:30px;"></div><span style="font-size:9px;color:#999;">J</span></div>
+              <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:3px;"><div style="background:#16A57A;border-radius:3px;width:100%;height:46px;"></div><span style="font-size:9px;color:#16A57A;font-weight:600;">V</span></div>
+              <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:3px;"><div style="background:#eee;border-radius:3px;width:100%;height:10px;"></div><span style="font-size:9px;color:#ccc;">S</span></div>
+              <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:3px;"><div style="background:#eee;border-radius:3px;width:100%;height:10px;"></div><span style="font-size:9px;color:#ccc;">D</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla 5: Cuestionarios -->
+    <div class="phone-frame">
+      <div style="font-size:11px;text-align:center;color:#888;margin-bottom:8px;font-weight:500;">5 · Cuestionarios</div>
+      <div class="phone-shell">
+        <div class="phone-inner">
+          <div class="phone-status"><div class="phone-time">9:41</div></div>
+          <div class="phone-header"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">📝</span><div><h2>Cuestionarios</h2><p>Progreso del estudio</p></div></div></div>
+          <div class="phone-body">
+            <div class="phase-row"><div><div class="phase-row-name">Fase Previa</div><div class="phase-row-status" style="color:#16A57A;">3/3 cuestionarios</div></div><span class="pill green">Completada</span></div>
+            <div class="phase-row"><div><div class="phase-row-name">Fase Inicial</div><div class="phase-row-status" style="color:#16A57A;">4/4 cuestionarios</div></div><span class="pill green">Completada</span></div>
+            <div class="phase-row" style="background:#FFFBEB;margin:0 -14px;padding:10px 14px;"><div><div class="phase-row-name">Fase Media</div><div class="phase-row-status" style="color:#D97706;">2/5 cuestionarios</div></div><span class="pill amber">En progreso</span></div>
+            <div class="phase-row"><div><div class="phase-row-name">Fase Final</div><div class="phase-row-status" style="color:#ccc;">Sin iniciar</div></div><span class="pill gray">Pendiente</span></div>
+            <div class="phase-row"><div><div class="phase-row-name">Fase Post</div><div class="phase-row-status" style="color:#ccc;">Sin iniciar</div></div><span class="pill gray">Pendiente</span></div>
+            <button class="m-btn" style="margin-top:16px;">Continuar Fase Media →</button>
+            <div style="font-size:12px;font-weight:600;color:#555;margin:14px 0 8px;text-transform:uppercase;letter-spacing:.5px;">Pendientes en Fase Media</div>
+            <div class="card-item"><div class="card-item-title">Sedentarismo</div><div class="card-item-sub">~20 preguntas</div></div>
+            <div class="card-item"><div class="card-item-title">Sueño</div><div class="card-item-sub">~20 preguntas</div></div>
+            <div class="card-item"><div class="card-item-title">Sintomatología</div><div class="card-item-sub">~46 preguntas · Con preguntas condicionales</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pantalla 6: Entrenamiento -->
+    <div class="phone-frame">
+      <div style="font-size:11px;text-align:center;color:#888;margin-bottom:8px;font-weight:500;">6 · Entrenamiento funcional</div>
+      <div class="phone-shell">
+        <div class="phone-inner">
+          <div class="phone-status"><div class="phone-time">9:41</div></div>
+          <div class="phone-header"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">🏋️</span><div><h2>Entrenamiento</h2><p>Ejercicio funcional</p></div></div></div>
+          <div class="phone-body">
+            <div style="font-size:12px;font-weight:600;color:#555;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Nueva sesión</div>
+            <div class="m-form-group"><label class="m-label">Ejercicio</label><select class="m-select"><option>Sentadillas</option><option>Planchas</option><option>Zancadas frontales</option><option>Zancadas laterales</option></select></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="m-form-group"><label class="m-label">Series</label><input class="m-input" value="3" readonly></div>
+              <div class="m-form-group"><label class="m-label">Repeticiones</label><input class="m-input" value="12" readonly></div>
+            </div>
+            <div class="m-form-group"><label class="m-label">Peso (kg)</label><input class="m-input" value="5" readonly></div>
+            <div style="border:1px solid #eee;border-radius:10px;padding:12px;margin-bottom:10px;">
+              <div style="font-size:12px;font-weight:600;color:#555;margin-bottom:8px;">Confirmar series</div>
+              <div style="display:flex;gap:8px;">
+                <div style="width:36px;height:36px;border-radius:8px;background:#16A57A;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;">✓</div>
+                <div style="width:36px;height:36px;border-radius:8px;background:#16A57A;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;">✓</div>
+                <div style="width:36px;height:36px;border-radius:8px;border:2px dashed #ddd;display:flex;align-items:center;justify-content:center;color:#ccc;font-weight:700;font-size:13px;">3</div>
+              </div>
+            </div>
+            <button class="m-btn">Guardar sesión</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function switchView(view) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('view-web').style.display = view === 'web' ? 'flex' : 'none';
+  document.getElementById('view-mobile').style.display = view === 'mobile' ? 'flex' : 'none';
+}
+
+function showWebScreen(name) {
+  document.querySelectorAll('.web-screen').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.s-item').forEach(s => s.classList.remove('active'));
+  
+  if(name === 'login-only') {
+    document.getElementById('web-login-wrap').style.display = 'block';
+    document.getElementById('web-app-wrap').style.display = 'none';
+    return;
+  }
+  
+  const screen = document.getElementById('ws-' + name);
+  if(screen) { screen.classList.add('visible'); }
+  
+  const items = document.querySelectorAll('.s-item');
+  const map = {dashboard:0, participantes:1, cuestionarios:2, comunicacion:3, exportacion:4};
+  if(map[name] !== undefined) items[map[name]].classList.add('active');
+}
+
+function showWebApp() {
+  document.getElementById('web-login-wrap').style.display = 'none';
+  document.getElementById('web-app-wrap').style.display = 'flex';
+}
+</script>
